@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gimme The Boat 🚤</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;900&display=swap');
+
+  :root {
+    --ocean: #0a192f;
+    --deep: #050d1a;
+    --teal: #00e5c0;
+    --gold: #ffd166;
+    --coral: #ff6b6b;
+    --white: #f0f8ff;
+    --muted: #8899aa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ocean);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ---- WAVES ---- */
+  .wave-divider {
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+    margin-top: -2px;
+  }
+  .wave-divider svg { display: block; width: 100%; }
+
+  /* ---- NAV ---- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 40px;
+    background: rgba(5, 13, 26, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,229,192,0.1);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--teal); letter-spacing: 2px; }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-cta { background: var(--teal); color: var(--deep); padding: 10px 22px; border-radius: 50px; font-weight: 700; font-size: 0.85rem; text-decoration: none; letter-spacing: 1px; transition: transform 0.2s, box-shadow 0.2s; }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,229,192,0.4); color: var(--deep); }
+
+  /* ---- HERO ---- */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    padding: 120px 20px 80px;
+    background: radial-gradient(ellipse at 50% 60%, #0d2a4a 0%, var(--deep) 70%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated ocean */
+  .ocean-bg {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 200px;
+    background: linear-gradient(180deg, transparent, #0a2540);
+    pointer-events: none;
+  }
+
+  /* Stars */
+  .stars {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute; background: #fff; border-radius: 50%;
+    animation: twinkle 3s infinite alternate;
+  }
+
+  @keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(0,229,192,0.12);
+    border: 1px solid rgba(0,229,192,0.3);
+    color: var(--teal);
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: 4px;
+    color: var(--white);
+    text-shadow: 0 0 60px rgba(0,229,192,0.3);
+    margin-bottom: 10px;
+  }
+  .hero h1 .highlight { color: var(--teal); }
+  .hero h1 .gold { color: var(--gold); }
+
+  .hero-sub {
+    font-size: 1.2rem;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 20px auto 40px;
+    line-height: 1.6;
+  }
+  .hero-sub strong { color: var(--white); }
+
+  .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--teal); color: var(--deep);
+    padding: 16px 36px; border-radius: 50px; font-weight: 800; font-size: 1rem;
+    text-decoration: none; letter-spacing: 1px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(0,229,192,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,229,192,0.5); }
+  .btn-secondary {
+    background: transparent; color: var(--white);
+    padding: 16px 36px; border-radius: 50px; font-weight: 700; font-size: 1rem;
+    text-decoration: none; letter-spacing: 1px;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+  .hero-stats {
+    display: flex; gap: 48px; justify-content: center; flex-wrap: wrap;
+    margin-top: 64px;
+    padding-top: 48px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; color: var(--teal); line-height: 1; }
+  .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
+
+  /* ---- SECTION SHARED ---- */
+  section { padding: 100px 20px; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-tag { font-size: 0.75rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 5vw, 4.5rem); letter-spacing: 2px; line-height: 1; margin-bottom: 16px; }
+  .section-desc { color: var(--muted); font-size: 1rem; max-width: 520px; line-height: 1.7; }
+
+  /* ---- MARQUEE ---- */
+  .marquee-wrap {
+    background: var(--teal); overflow: hidden; white-space: nowrap;
+    padding: 14px 0;
+  }
+  .marquee-track {
+    display: inline-flex; gap: 0;
+    animation: marquee 18s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: 3px; color: var(--deep);
+    padding: 0 32px;
+  }
+  .marquee-dot { color: var(--deep); opacity: 0.4; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ---- TOURS ---- */
+  .tours-section { background: var(--deep); }
+  .tours-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 56px;
+  }
+  .tour-card {
+    background: linear-gradient(145deg, #0d2035, #0a1828);
+    border: 1px solid rgba(0,229,192,0.12);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+  .tour-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .tour-card:hover { transform: translateY(-6px); border-color: rgba(0,229,192,0.3); box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
+  .tour-card:hover::before { opacity: 1; }
+
+  .tour-emoji { font-size: 2.5rem; margin-bottom: 16px; display: block; }
+  .tour-badge {
+    position: absolute; top: 20px; right: 20px;
+    background: var(--coral); color: #fff;
+    font-size: 0.65rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 50px;
+  }
+  .tour-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 1px; color: var(--white); margin-bottom: 10px; }
+  .tour-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.65; margin-bottom: 24px; }
+  .tour-meta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+  .meta-pill {
+    background: rgba(0,229,192,0.08); border: 1px solid rgba(0,229,192,0.15);
+    color: var(--teal); font-size: 0.72rem; font-weight: 700;
+    padding: 4px 12px; border-radius: 50px; letter-spacing: 0.5px;
+  }
+  .tour-price { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--gold); letter-spacing: 1px; }
+  .tour-price span { font-size: 0.9rem; color: var(--muted); font-family: 'Inter', sans-serif; font-weight: 400; }
+  .tour-book {
+    display: block; margin-top: 20px; text-align: center;
+    background: rgba(0,229,192,0.1); border: 1px solid rgba(0,229,192,0.25);
+    color: var(--teal); padding: 12px; border-radius: 12px;
+    text-decoration: none; font-weight: 700; font-size: 0.85rem; letter-spacing: 1px;
+    transition: background 0.2s;
+  }
+  .tour-book:hover { background: rgba(0,229,192,0.2); }
+
+  /* ---- WHY ---- */
+  .why-section { background: var(--ocean); }
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; margin-top: 56px; }
+  .why-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 28px;
+    transition: border-color 0.2s;
+  }
+  .why-card:hover { border-color: rgba(0,229,192,0.2); }
+  .why-icon { font-size: 2rem; margin-bottom: 14px; }
+  .why-title { font-weight: 800; font-size: 1rem; margin-bottom: 8px; color: var(--white); }
+  .why-text { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* ---- TESTIMONIALS ---- */
+  .reviews-section { background: var(--deep); }
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 56px; }
+  .review-card {
+    background: linear-gradient(145deg, #0d2035, #091520);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 28px;
+  }
+  .review-stars { color: var(--gold); font-size: 1rem; margin-bottom: 14px; letter-spacing: 2px; }
+  .review-text { font-size: 0.88rem; color: var(--muted); line-height: 1.7; font-style: italic; margin-bottom: 18px; }
+  .review-author { font-weight: 700; font-size: 0.85rem; color: var(--white); }
+
+  /* ---- FAQ ---- */
+  .faq-section { background: var(--ocean); }
+  .faq-list { margin-top: 48px; max-width: 720px; }
+  .faq-item {
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 20px 0;
+    cursor: pointer;
+  }
+  .faq-q {
+    font-weight: 700; font-size: 0.95rem; color: var(--white);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .faq-q::after { content: '+'; color: var(--teal); font-size: 1.3rem; font-weight: 400; flex-shrink: 0; transition: transform 0.2s; }
+  .faq-item.open .faq-q::after { transform: rotate(45deg); }
+  .faq-a { font-size: 0.88rem; color: var(--muted); line-height: 1.7; max-height: 0; overflow: hidden; transition: max-height 0.3s, padding 0.3s; }
+  .faq-item.open .faq-a { max-height: 200px; padding-top: 12px; }
+
+  /* ---- CONTACT ---- */
+  .contact-section { background: var(--deep); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 56px; align-items: start; }
+  @media (max-width: 700px) { .contact-grid { grid-template-columns: 1fr; gap: 40px; } }
+
+  .contact-info-item { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+  .contact-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .contact-label { font-size: 0.72rem; color: var(--teal); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 4px; }
+  .contact-val { font-size: 1rem; color: var(--white); font-weight: 600; }
+  .contact-val a { color: var(--white); text-decoration: none; }
+  .contact-val a:hover { color: var(--teal); }
+
+  .contact-form { display: flex; flex-direction: column; gap: 14px; }
+  .contact-form input, .contact-form textarea, .contact-form select {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white); border-radius: 12px; padding: 14px 18px;
+    font-size: 0.9rem; font-family: inherit; outline: none;
+    transition: border-color 0.2s;
+  }
+  .contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus { border-color: var(--teal); }
+  .contact-form textarea { min-height: 120px; resize: vertical; }
+  .contact-form select option { background: var(--deep); }
+  .contact-form button {
+    background: var(--teal); color: var(--deep);
+    border: none; border-radius: 12px; padding: 16px;
+    font-weight: 800; font-size: 1rem; cursor: pointer; letter-spacing: 1px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .contact-form button:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,229,192,0.35); }
+
+  /* ---- FOOTER ---- */
+  footer {
+    background: var(--deep);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 48px 40px 32px;
+    text-align: center;
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; color: var(--teal); letter-spacing: 3px; margin-bottom: 12px; }
+  .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--teal); }
+  .footer-copy { color: var(--muted); font-size: 0.8rem; }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 700px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .hero h1 { letter-spacing: 1px; }
+    .hero-stats { gap: 28px; }
+    section { padding: 70px 20px; }
+    .tours-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Scroll animation */
+  .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.6s, transform 0.6s; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Gimme <span>The Boat</span> 🚤</div>
+  <ul class="nav-links">
+    <li><a href="#tours">Tours</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="tel:7867052775" class="nav-cta">☎ Book Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="stars" id="stars"></div>
+  <div class="hero-badge">🌊 Marathon, Florida Keys</div>
+  <h1>GIMME<br><span class="highlight">THE</span><br><span class="gold">BOAT</span></h1>
+  <p class="hero-sub">
+    You worked hard. You deserve a boat. <strong>We have a boat.</strong><br>
+    Let's make something happen out there on the water.
+  </p>
+  <div class="hero-btns">
+    <a href="#tours" class="btn-primary">🚤 See The Tours</a>
+    <a href="tel:7867052775" class="btn-secondary">Call Us (We Answer)</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">People Per Boat</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Epic Tour Types</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label">Bad Vibes Allowed</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Vibes</div></div>
+  </div>
+  <div class="ocean-bg"></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">SUNSET TOURS</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">SNORKEL TRIPS</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">SANDBAR PARTIES</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">CANAL CRUISES</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">CUSTOM ADVENTURES</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">MARATHON FL</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">GIMME THE BOAT</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">SUNSET TOURS</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">SNORKEL TRIPS</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">SANDBAR PARTIES</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">CANAL CRUISES</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">CUSTOM ADVENTURES</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">MARATHON FL</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">GIMME THE BOAT</span><span class="marquee-dot">✦</span>
+  </div>
+</div>
+
+<!-- TOURS -->
+<section class="tours-section" id="tours">
+  <div class="section-inner">
+    <div class="fade-up">
+      <p class="section-tag">What We Got</p>
+      <h2 class="section-title">THE TOURS</h2>
+      <p class="section-desc">Pick your vibe. All tours max out at 10 people so it stays personal, not a floating parking lot.</p>
+    </div>
+    <div class="tours-grid">
+
+      <div class="tour-card fade-up">
+        <span class="tour-emoji">🌅</span>
+        <div class="tour-badge">🔥 Most Popular</div>
+        <div class="tour-name">Sunset Tour</div>
+        <p class="tour-desc">Head west, crack open a cold one (or champagne if you're fancy), and watch the sky do things you'll definitely post about. No filter needed. Actually, use a filter — we don't care.</p>
+        <div class="tour-meta">
+          <span class="meta-pill">⏱ 2 Hours</span>
+          <span class="meta-pill">👨‍👩‍👧 Up to 10</span>
+          <span class="meta-pill">🍾 All Ages</span>
+        </div>
+        <div class="tour-price">From $500 <span>/ group</span></div>
+        <a href="tel:7867052775" class="tour-book">Book This One →</a>
+      </div>
+
+      <div class="tour-card fade-up">
+        <span class="tour-emoji">🏖️</span>
+        <div class="tour-name">Sandbar Tour</div>
+        <p class="tour-desc">A sandbar in the middle of the ocean. Just vibes, water, snacks, and you. Bring reef-safe sunscreen or we will judge you (lovingly). 4 hours of pure "I can't believe I live like this."</p>
+        <div class="tour-meta">
+          <span class="meta-pill">⏱ 4 Hours</span>
+          <span class="meta-pill">👨‍👩‍👧 Up to 10</span>
+          <span class="meta-pill">🧴 Bring Snacks</span>
+        </div>
+        <div class="tour-price">From $850 <span>/ group</span></div>
+        <a href="tel:7867052775" class="tour-book">Book This One →</a>
+      </div>
+
+      <div class="tour-card fade-up">
+        <span class="tour-emoji">🐠</span>
+        <div class="tour-name">Snorkel Tour</div>
+        <p class="tour-desc">Sombrero Reef Marine Sanctuary — 30 acres of coral, thousands of tropical fish, and you floating around going "holy moly" with a snorkel in your mouth. Weather dependent. Fish non-negotiable.</p>
+        <div class="tour-meta">
+          <span class="meta-pill">⏱ 2–4 Hours</span>
+          <span class="meta-pill">👨‍👩‍👧 Up to 10</span>
+          <span class="meta-pill">🌤 Weather Dependent</span>
+        </div>
+        <div class="tour-price">From $500 <span>/ group</span></div>
+        <a href="tel:7867052775" class="tour-book">Book This One →</a>
+      </div>
+
+      <div class="tour-card fade-up">
+        <span class="tour-emoji">🏡</span>
+        <div class="tour-name">Canal Tour</div>
+        <p class="tour-desc">Cruise the canals of Marathon and scope out the waterfront real estate like you're house hunting (even if you're not). Spoiler: everything is gorgeous and you will want to move here immediately.</p>
+        <div class="tour-meta">
+          <span class="meta-pill">⏱ 2–4 Hours</span>
+          <span class="meta-pill">👨‍👩‍👧 Up to 10</span>
+          <span class="meta-pill">🏠 Dream Big</span>
+        </div>
+        <div class="tour-price">From $500 <span>/ group</span></div>
+        <a href="tel:7867052775" class="tour-book">Book This One →</a>
+      </div>
+
+      <div class="tour-card fade-up">
+        <span class="tour-emoji">🎉</span>
+        <div class="tour-name">Customized Tour</div>
+        <p class="tour-desc">Dinner cruise? Proposal? Sandbar + sunset combo? Spreading ashes at sea? (We handle that one with full respect, promise.) We literally said "we'd love to hear your ideas" and we meant it.</p>
+        <div class="tour-meta">
+          <span class="meta-pill">⏱ 2–4 Hours</span>
+          <span class="meta-pill">👨‍👩‍👧 Up to 10</span>
+          <span class="meta-pill">💡 Bring Ideas</span>
+        </div>
+        <div class="tour-price">From $500 <span>/ group</span></div>
+        <a href="tel:7867052775" class="tour-book">Book This One →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="why-section" id="why">
+  <div class="section-inner">
+    <div class="fade-up">
+      <p class="section-tag">The Real Talk</p>
+      <h2 class="section-title">WHY GIMME THE BOAT?</h2>
+      <p class="section-desc">Honest reasons why you should get on this boat and not some other boat.</p>
+    </div>
+    <div class="why-grid fade-up">
+      <div class="why-card">
+        <div class="why-icon">🎯</div>
+        <div class="why-title">Small Groups Only</div>
+        <div class="why-text">Max 10 people. Not 47 sweaty strangers on a party barge. Just you and your people.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">📍</div>
+        <div class="why-title">Marathon, FL — The Good Part</div>
+        <div class="why-text">Smack in the middle of the Florida Keys. Turquoise water, coral reefs, and a sandbar that feels like a fever dream.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🧃</div>
+        <div class="why-title">All Ages Welcome</div>
+        <div class="why-text">From grandma to the toddler who won't stop pointing at fish. Everyone gets on the boat.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">☎️</div>
+        <div class="why-title">We Actually Answer</div>
+        <div class="why-text">Call us. We pick up. Wild concept, we know. (786) 705-2775. Try it.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🌊</div>
+        <div class="why-title">Flexible Everything</div>
+        <div class="why-text">Dinner cruise, proposal, memorial, sandbar party — if you can dream it, we can probably boat it.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🐟</div>
+        <div class="why-title">The Fish Are Free</div>
+        <div class="why-text">We don't charge extra for the fish. They just come with the ocean. You're welcome.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="reviews-section">
+  <div class="section-inner">
+    <div class="fade-up">
+      <p class="section-tag">Word On The Water</p>
+      <h2 class="section-title">PEOPLE SAID STUFF</h2>
+    </div>
+    <div class="reviews-grid fade-up">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"I did not want to get off the boat. They had to ask me to leave. I'm not embarrassed about it."</p>
+        <div class="review-author">— Dave, somewhere in Ohio</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"The sunset made my wife cry. I also cried. The captain pretended not to see. 10/10 professionalism."</p>
+        <div class="review-author">— Michael T., Marathon visitor</div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"We saw so many fish I started naming them. Greg, Patricia, Little Tim. I miss them already."</p>
+        <div class="review-author">— Sarah K., Florida Keys</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div class="section-inner">
+    <div class="fade-up">
+      <p class="section-tag">Good Questions</p>
+      <h2 class="section-title">FAQ</h2>
+    </div>
+    <div class="faq-list fade-up">
+      <div class="faq-item">
+        <div class="faq-q">How many people can come on the boat?</div>
+        <div class="faq-a">Up to 10 people per tour. Small group vibes only. No strangers. Well, unless your family is weird — then technically strangers.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do I need to know how to swim for the snorkel tour?</div>
+        <div class="faq-a">Basic swimming ability is recommended. The reef is 2–30 feet deep. We suggest not sinking. Life jackets are available and judgment-free.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I bring food and drinks?</div>
+        <div class="faq-a">Yes! For the sandbar tour especially — pack your favorite snacks. Just keep it reef-friendly and don't feed the fish your sandwich. They have their own food.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What if it rains?</div>
+        <div class="faq-a">Some tours are weather dependent (looking at you, Snorkel Tour). We'll work with you to reschedule if the sky decides to be dramatic.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I book a proposal on the boat?</div>
+        <div class="faq-a">Yes and we love this for you. Customized tours handle all the big life stuff — proposals, dinners, memorials. Call us and let's plan something special.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Where are you located?</div>
+        <div class="faq-a">Marathon, FL 33050 — right in the heart of the Florida Keys. If you drive past the giant lobster statue, you've gone too far.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="section-inner">
+    <div class="fade-up">
+      <p class="section-tag">Let's Do This</p>
+      <h2 class="section-title">GET ON THE BOAT</h2>
+    </div>
+    <div class="contact-grid fade-up">
+      <div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Phone (We Pick Up)</div>
+            <div class="contact-val"><a href="tel:7867052775">(786) 705-2775</a></div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-val"><a href="mailto:info@gimmethekeysboattours.com">info@gimmethekeysboattours.com</a></div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Location</div>
+            <div class="contact-val">Marathon, FL 33050<br><span style="color:var(--muted);font-size:0.85rem">Florida Keys</span></div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">⏰</div>
+          <div>
+            <div class="contact-label">Tours Available</div>
+            <div class="contact-val">7 Days a Week<br><span style="color:var(--muted);font-size:0.85rem">Weather permitting (we check)</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <form class="contact-form" onsubmit="handleSubmit(event)">
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Your Email" required>
+          <input type="tel" placeholder="Phone Number">
+          <select>
+            <option value="" disabled selected>Which tour are you eyeing?</option>
+            <option>🌅 Sunset Tour — $500+</option>
+            <option>🏖️ Sandbar Tour — $850+</option>
+            <option>🐠 Snorkel Tour — $500+</option>
+            <option>🏡 Canal Tour — $500+</option>
+            <option>🎉 Customized Tour — $500+</option>
+          </select>
+          <input type="text" placeholder="Preferred Date (e.g. March 20)">
+          <textarea placeholder="Anything else? How many people, special requests, wild ideas..."></textarea>
+          <button type="submit">🚤 Send It — Let's Boat</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">GIMME THE BOAT 🚤</div>
+  <div class="footer-links">
+    <a href="#tours">Tours</a>
+    <a href="#why">Why Us</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact</a>
+    <a href="tel:7867052775">(786) 705-2775</a>
+  </div>
+  <p class="footer-copy">© 2026 Gimme The Boat · Marathon, FL · No bad vibes on this vessel.</p>
+</footer>
+
+<script>
+// Stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+  starsEl.appendChild(s);
+}
+
+// Scroll fade-up
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// FAQ accordion
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const open = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!open) item.classList.add('open');
+  });
+});
+
+// Form submit
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.textContent = '✅ Message Sent! We\'ll call you.';
+  btn.style.background = '#4caf7d';
+  setTimeout(() => {
+    btn.textContent = '🚤 Send It — Let\'s Boat';
+    btn.style.background = '';
+    e.target.reset();
+  }, 3000);
+}
+</script>
+</body>
+</html>

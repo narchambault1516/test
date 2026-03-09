@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Budget</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --danger: #ff5c5c;
+    --text: #e8eaf6;
+    --muted: #7c82a0;
+    --border: #2e3250;
+    --green: #4caf7d;
+    --yellow: #f5c842;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 32px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 1.4rem; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+  header span { color: var(--muted); font-size: 0.85rem; }
+
+  .month-nav { display: flex; gap: 6px; padding: 20px 32px 0; flex-wrap: wrap; }
+  .month-btn { padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 0.82rem; transition: all 0.2s; }
+  .month-btn:hover { border-color: var(--accent); color: var(--text); }
+  .month-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
+
+  /* Summary Cards */
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .card label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .card .amount { font-size: 1.8rem; font-weight: 700; margin-top: 6px; }
+  .card.income .amount { color: var(--green); }
+  .card.expenses .amount { color: var(--danger); }
+  .card.balance .amount { color: var(--accent2); }
+  .card.savings .amount { font-size: 1.4rem; }
+  .savings-bar { height: 6px; background: var(--border); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .savings-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s; }
+
+  /* Two column layout */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .section h2 { font-size: 0.95rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .section h2 span { color: var(--muted); font-size: 0.75rem; font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  tr.data-row td { padding: 5px 4px; border-bottom: 1px solid #1e2235; }
+  tr.data-row:last-child td { border-bottom: none; }
+
+  input[type="text"], input[type="number"], input[type="date"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    width: 100%;
+    outline: none;
+    transition: border 0.2s;
+  }
+  input:focus { border-color: var(--accent); }
+  input[type="number"] { text-align: right; }
+
+  .amount-cell { position: relative; }
+  .amount-cell::before { content: '$'; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.8rem; pointer-events: none; }
+  .amount-cell input { padding-left: 18px; }
+
+  .btn-add { display: flex; align-items: center; gap: 6px; background: none; border: 1px dashed var(--border); color: var(--muted); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 0.8rem; width: 100%; margin-top: 10px; transition: all 0.2s; }
+  .btn-add:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-del { background: none; border: none; color: var(--border); cursor: pointer; padding: 4px 6px; border-radius: 4px; font-size: 0.85rem; transition: color 0.2s; }
+  .btn-del:hover { color: var(--danger); }
+
+  .total-row td { font-weight: 700; color: var(--accent2); font-size: 0.9rem; padding: 10px 4px 4px; border-top: 1px solid var(--border); }
+
+  /* Paycheck section */
+  .paycheck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .paycheck-item { background: var(--surface2); border-radius: 10px; padding: 12px 14px; }
+  .paycheck-item label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; display: block; margin-bottom: 6px; }
+
+  /* Account balances */
+  .accounts { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-top: 20px; }
+  .accounts h2 { font-size: 0.95rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+  .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .acct-card { background: var(--surface2); border-radius: 10px; padding: 14px; }
+  .acct-card label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; display: block; margin-bottom: 6px; }
+
+  /* Notes */
+  .notes-area { width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px; font-size: 0.85rem; resize: vertical; min-height: 80px; outline: none; font-family: inherit; }
+  .notes-area:focus { border-color: var(--accent); }
+
+  /* Save bar */
+  .save-bar { position: fixed; bottom: 24px; right: 28px; display: flex; gap: 10px; }
+  .btn-save { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 12px 24px; font-size: 0.9rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 20px rgba(108,99,255,0.4); transition: transform 0.15s, box-shadow 0.15s; }
+  .btn-save:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(108,99,255,0.5); }
+  .btn-save:active { transform: translateY(0); }
+  .saved-msg { display: none; align-items: center; background: var(--green); color: #fff; border-radius: 10px; padding: 12px 18px; font-size: 0.85rem; font-weight: 600; }
+
+  select {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 7px; padding: 6px 8px; font-size: 0.8rem; outline: none; cursor: pointer;
+  }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .dot-paid { background: var(--green); }
+  .dot-due { background: var(--yellow); }
+  .dot-overdue { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💰 Personal Budget</h1>
+  <span id="header-month">—</span>
+</header>
+
+<nav class="month-nav" id="monthNav"></nav>
+
+<div class="container">
+  <!-- Summary -->
+  <div class="summary">
+    <div class="card income">
+      <label>Total Monthly Income</label>
+      <div class="amount" id="sumIncome">$0.00</div>
+    </div>
+    <div class="card expenses">
+      <label>Total Monthly Expenses</label>
+      <div class="amount" id="sumExpenses">$0.00</div>
+    </div>
+    <div class="card balance">
+      <label>Cash Balance</label>
+      <div class="amount" id="sumBalance">$0.00</div>
+    </div>
+    <div class="card savings">
+      <label>Savings Rate</label>
+      <div class="amount" id="sumRate">0%</div>
+      <div class="savings-bar"><div class="savings-bar-fill" id="savingsBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Income + Expenses -->
+  <div class="grid2">
+    <!-- INCOME -->
+    <div class="section">
+      <h2>Monthly Income <span id="incomeTotal">$0.00</span></h2>
+      <table>
+        <thead>
+          <tr><th style="width:40%">Item</th><th style="width:30%">Amount</th><th style="width:22%">Date</th><th style="width:8%"></th></tr>
+        </thead>
+        <tbody id="incomeBody"></tbody>
+        <tfoot><tr class="total-row"><td colspan="4" id="incomeTotalRow"></td></tr></tfoot>
+      </table>
+      <button class="btn-add" onclick="addRow('income')">+ Add Income Source</button>
+    </div>
+
+    <!-- EXPENSES -->
+    <div class="section">
+      <h2>Monthly Expenses <span id="expenseTotal">$0.00</span></h2>
+      <table>
+        <thead>
+          <tr><th style="width:32%">Item</th><th style="width:20%">Due Date</th><th style="width:20%">Actual</th><th style="width:18%">Estimated</th><th style="width:10%"></th></tr>
+        </thead>
+        <tbody id="expenseBody"></tbody>
+        <tfoot><tr class="total-row"><td colspan="5" id="expenseTotalRow"></td></tr></tfoot>
+      </table>
+      <button class="btn-add" onclick="addRow('expense')">+ Add Expense</button>
+    </div>
+  </div>
+
+  <!-- Paycheck Dispersement + Notes -->
+  <div class="grid2" style="margin-top:20px">
+    <div class="section">
+      <h2>Paycheck Dispersement</h2>
+      <div id="paycheckSection"></div>
+      <button class="btn-add" onclick="addPaycheck()" style="margin-top:12px">+ Add Paycheck</button>
+    </div>
+    <div class="section">
+      <h2>Notes & Reminders</h2>
+      <textarea class="notes-area" id="notesArea" placeholder="Payment notes, reminders, dispersement instructions..."></textarea>
+    </div>
+  </div>
+
+  <!-- Account Balances -->
+  <div class="accounts">
+    <h2>Account Balances</h2>
+    <div class="accounts-grid" id="accountsGrid"></div>
+    <button class="btn-add" onclick="addAccount()" style="margin-top:14px; max-width:200px">+ Add Account</button>
+  </div>
+</div>
+
+<div class="save-bar">
+  <div class="saved-msg" id="savedMsg">✓ Saved!</div>
+  <button class="btn-save" onclick="saveData()">Save Month</button>
+</div>
+
+<script>
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let currentMonth = new Date().getMonth();
+let allData = JSON.parse(localStorage.getItem('budgetData') || '{}');
+
+// Default data template
+function defaultMonthData(monthIdx) {
+  return {
+    income: [
+      { item: 'Paycheck #1', amount: '', date: '' },
+      { item: 'Paycheck #2', amount: '', date: '' },
+      { item: 'Other', amount: '', date: '' }
+    ],
+    expenses: [
+      { item: 'Rent', dueDate: '', actual: '', estimated: '' },
+      { item: 'FPL (Electric)', dueDate: '', actual: '', estimated: '' },
+      { item: 'Xfinity', dueDate: '', actual: '', estimated: '' },
+      { item: 'Student Loans', dueDate: '', actual: '', estimated: '' },
+      { item: 'Credit Card', dueDate: '', actual: '', estimated: '' },
+      { item: 'Gym Membership', dueDate: '', actual: '', estimated: '' },
+    ],
+    paychecks: [
+      { name: 'Paycheck #1', amount: '', allocations: 'Notes on where this goes...' },
+    ],
+    accounts: [
+      { name: 'Chase College 9357', balance: '' },
+      { name: 'Total Checking 8107', balance: '' },
+      { name: 'Chase Savings 0205', balance: '' },
+      { name: 'Credit Card 7822', balance: '' },
+      { name: 'Cash', balance: '' },
+      { name: 'Venmo', balance: '' },
+    ],
+    notes: ''
+  };
+}
+
+function getData() {
+  const key = MONTHS[currentMonth];
+  if (!allData[key]) allData[key] = defaultMonthData(currentMonth);
+  return allData[key];
+}
+
+// ---- RENDER ----
+function render() {
+  document.getElementById('header-month').textContent = MONTHS[currentMonth] + ' ' + new Date().getFullYear();
+  renderMonthNav();
+  renderIncome();
+  renderExpenses();
+  renderPaychecks();
+  renderAccounts();
+  renderNotes();
+  recalc();
+}
+
+function renderMonthNav() {
+  const nav = document.getElementById('monthNav');
+  nav.innerHTML = MONTHS.map((m, i) =>
+    `<button class="month-btn ${i === currentMonth ? 'active' : ''}" onclick="switchMonth(${i})">${m}</button>`
+  ).join('');
+}
+
+function switchMonth(i) {
+  currentMonth = i;
+  render();
+}
+
+// ---- INCOME ----
+function renderIncome() {
+  const data = getData();
+  const tbody = document.getElementById('incomeBody');
+  tbody.innerHTML = data.income.map((row, i) => `
+    <tr class="data-row">
+      <td><input type="text" value="${esc(row.item)}" onchange="updateIncome(${i},'item',this.value)" placeholder="Source"></td>
+      <td class="amount-cell"><input type="number" value="${row.amount}" onchange="updateIncome(${i},'amount',this.value)" placeholder="0.00" step="0.01"></td>
+      <td><input type="text" value="${esc(row.date)}" onchange="updateIncome(${i},'date',this.value)" placeholder="MM/DD"></td>
+      <td><button class="btn-del" onclick="delIncome(${i})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function updateIncome(i, key, val) {
+  getData().income[i][key] = val;
+  recalc();
+}
+function addRow(type) {
+  if (type === 'income') { getData().income.push({ item: '', amount: '', date: '' }); renderIncome(); recalc(); }
+  else { getData().expenses.push({ item: '', dueDate: '', actual: '', estimated: '' }); renderExpenses(); recalc(); }
+}
+function delIncome(i) { getData().income.splice(i, 1); renderIncome(); recalc(); }
+
+// ---- EXPENSES ----
+function renderExpenses() {
+  const data = getData();
+  const tbody = document.getElementById('expenseBody');
+  tbody.innerHTML = data.expenses.map((row, i) => `
+    <tr class="data-row">
+      <td><input type="text" value="${esc(row.item)}" onchange="updateExpense(${i},'item',this.value)" placeholder="Expense"></td>
+      <td><input type="text" value="${esc(row.dueDate)}" onchange="updateExpense(${i},'dueDate',this.value)" placeholder="MM/DD"></td>
+      <td class="amount-cell"><input type="number" value="${row.actual}" onchange="updateExpense(${i},'actual',this.value)" placeholder="0.00" step="0.01"></td>
+      <td class="amount-cell"><input type="number" value="${row.estimated}" onchange="updateExpense(${i},'estimated',this.value)" placeholder="0.00" step="0.01"></td>
+      <td><button class="btn-del" onclick="delExpense(${i})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function updateExpense(i, key, val) { getData().expenses[i][key] = val; recalc(); }
+function delExpense(i) { getData().expenses.splice(i, 1); renderExpenses(); recalc(); }
+
+// ---- PAYCHECKS ----
+function renderPaychecks() {
+  const data = getData();
+  const el = document.getElementById('paycheckSection');
+  el.innerHTML = data.paychecks.map((p, i) => `
+    <div class="paycheck-item" style="margin-bottom:10px; position:relative;">
+      <button class="btn-del" onclick="delPaycheck(${i})" style="position:absolute;top:8px;right:8px;">✕</button>
+      <label>Paycheck Name</label>
+      <input type="text" value="${esc(p.name)}" onchange="updatePaycheck(${i},'name',this.value)" placeholder="e.g. Paycheck #1" style="margin-bottom:8px;">
+      <label style="margin-top:8px;">Amount</label>
+      <div class="amount-cell"><input type="number" value="${p.amount}" onchange="updatePaycheck(${i},'amount',this.value)" placeholder="0.00" step="0.01" style="margin-bottom:8px;"></div>
+      <label style="margin-top:8px;">Dispersement Notes</label>
+      <textarea class="notes-area" style="min-height:60px;" onchange="updatePaycheck(${i},'allocations',this.value)" placeholder="e.g. $1552 to Checking, $150 to Savings...">${esc(p.allocations)}</textarea>
+    </div>
+  `).join('');
+}
+
+function updatePaycheck(i, key, val) { getData().paychecks[i][key] = val; }
+function addPaycheck() { getData().paychecks.push({ name: '', amount: '', allocations: '' }); renderPaychecks(); }
+function delPaycheck(i) { getData().paychecks.splice(i, 1); renderPaychecks(); }
+
+// ---- ACCOUNTS ----
+function renderAccounts() {
+  const data = getData();
+  const grid = document.getElementById('accountsGrid');
+  grid.innerHTML = data.accounts.map((a, i) => `
+    <div class="acct-card" style="position:relative;">
+      <button class="btn-del" onclick="delAccount(${i})" style="position:absolute;top:8px;right:8px;">✕</button>
+      <label><input type="text" value="${esc(a.name)}" onchange="updateAccount(${i},'name',this.value)" placeholder="Account name" style="background:transparent;border:none;color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.7px;padding:0;margin-bottom:6px;"></label>
+      <div class="amount-cell"><input type="number" value="${a.balance}" onchange="updateAccount(${i},'balance',this.value)" placeholder="0.00" step="0.01" style="font-size:1.1rem;font-weight:700;color:var(--text);"></div>
+    </div>
+  `).join('');
+}
+
+function updateAccount(i, key, val) { getData().accounts[i][key] = val; }
+function addAccount() { getData().accounts.push({ name: 'New Account', balance: '' }); renderAccounts(); }
+function delAccount(i) { getData().accounts.splice(i, 1); renderAccounts(); }
+
+// ---- NOTES ----
+function renderNotes() {
+  document.getElementById('notesArea').value = getData().notes || '';
+}
+document.getElementById('notesArea').addEventListener('input', function() {
+  getData().notes = this.value;
+});
+
+// ---- RECALC ----
+function recalc() {
+  const data = getData();
+  const totalIncome = data.income.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+  const totalExpenses = data.expenses.reduce((s, r) => s + (parseFloat(r.actual) || parseFloat(r.estimated) || 0), 0);
+  const balance = totalIncome - totalExpenses;
+  const rate = totalIncome > 0 ? Math.max(0, (balance / totalIncome) * 100) : 0;
+
+  const fmt = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  document.getElementById('sumIncome').textContent = fmt(totalIncome);
+  document.getElementById('sumExpenses').textContent = fmt(totalExpenses);
+  document.getElementById('sumBalance').textContent = fmt(balance);
+  document.getElementById('sumBalance').style.color = balance >= 0 ? 'var(--accent2)' : 'var(--danger)';
+  document.getElementById('sumRate').textContent = rate.toFixed(1) + '%';
+  document.getElementById('savingsBar').style.width = Math.min(rate, 100) + '%';
+
+  document.getElementById('incomeTotal').textContent = fmt(totalIncome);
+  document.getElementById('expenseTotal').textContent = fmt(totalExpenses);
+}
+
+// ---- SAVE ----
+function saveData() {
+  // Capture any uncommitted inputs
+  document.querySelectorAll('input, textarea').forEach(el => el.dispatchEvent(new Event('change')));
+  localStorage.setItem('budgetData', JSON.stringify(allData));
+  const msg = document.getElementById('savedMsg');
+  msg.style.display = 'flex';
+  setTimeout(() => msg.style.display = 'none', 2000);
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
